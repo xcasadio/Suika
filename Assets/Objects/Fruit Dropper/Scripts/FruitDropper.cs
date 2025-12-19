@@ -3,6 +3,8 @@ using UnityEngine.InputSystem;
 
 public class FruitDropper : MonoBehaviour
 {
+    public float speed = 1.0f;
+
     private PlayerInput _playerInput;
     private InputAction _move;
 
@@ -21,8 +23,7 @@ public class FruitDropper : MonoBehaviour
         
         if (moveValue.x != 0f)
         {
-            var fruitDropper = GameObject.Find("fruit-dropper");
-            fruitDropper.transform.position += new Vector3(moveValue.x * 0.1f, 0, 0);
+            transform.position += new Vector3(moveValue.x * speed * Time.deltaTime, 0, 0);
             //Debug.Log(moveValue);
         }
     }
