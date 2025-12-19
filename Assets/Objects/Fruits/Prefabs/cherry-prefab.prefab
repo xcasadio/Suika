@@ -12,6 +12,10 @@ PrefabInstance:
       propertyPath: _score
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: -7948944953795814699, guid: 6329c6a52a4ae164e8db8def205f4086, type: 3}
+      propertyPath: _fruitData
+      value: 
+      objectReference: {fileID: 11400000, guid: 9006fcd15960db7448101d93edac977f, type: 2}
     - target: {fileID: 872336683102021961, guid: 6329c6a52a4ae164e8db8def205f4086, type: 3}
       propertyPath: m_Name
       value: cherry-prefab
@@ -58,15 +62,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7588479840866452148, guid: 6329c6a52a4ae164e8db8def205f4086, type: 3}
       propertyPath: m_Color.b
-      value: 0
+      value: 0.07271269
       objectReference: {fileID: 0}
     - target: {fileID: 7588479840866452148, guid: 6329c6a52a4ae164e8db8def205f4086, type: 3}
       propertyPath: m_Color.g
-      value: 0
+      value: 0.07271269
       objectReference: {fileID: 0}
     - target: {fileID: 7588479840866452148, guid: 6329c6a52a4ae164e8db8def205f4086, type: 3}
       propertyPath: m_Color.r
-      value: 1
+      value: 0.8113208
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

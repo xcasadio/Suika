@@ -16,9 +16,13 @@ PrefabInstance:
       propertyPath: _score
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: -7948944953795814699, guid: 6329c6a52a4ae164e8db8def205f4086, type: 3}
+      propertyPath: _fruitData
+      value: 
+      objectReference: {fileID: 11400000, guid: 10e8917602374f242903a4c6ce9c1f99, type: 2}
     - target: {fileID: 872336683102021961, guid: 6329c6a52a4ae164e8db8def205f4086, type: 3}
       propertyPath: m_Name
-      value: strawberry-prefab 1
+      value: orange-prefab
       objectReference: {fileID: 0}
     - target: {fileID: 7201608729090679722, guid: 6329c6a52a4ae164e8db8def205f4086, type: 3}
       propertyPath: m_LocalScale.x
@@ -74,15 +78,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7588479840866452148, guid: 6329c6a52a4ae164e8db8def205f4086, type: 3}
       propertyPath: m_Color.b
-      value: 0.5152375
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7588479840866452148, guid: 6329c6a52a4ae164e8db8def205f4086, type: 3}
       propertyPath: m_Color.g
-      value: 0.5050285
+      value: 0.29713696
       objectReference: {fileID: 0}
     - target: {fileID: 7588479840866452148, guid: 6329c6a52a4ae164e8db8def205f4086, type: 3}
       propertyPath: m_Color.r
-      value: 0.9150943
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -93,29 +93,66 @@ public class Fruit : MonoBehaviour
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
+        Debug.Log($"[Fruit] Collision entre {gameObject.name} et {collision.gameObject.name}");
+        
         // Ne pas fusionner si déjà en cours de fusion
-        if (_isMerging) return;
+        if (_isMerging)
+        {
+            Debug.Log("[Fruit] Annulé: déjà en fusion");
+            return;
+        }
         
         // Ne pas fusionner si pas encore lâché
-        if (!_hasBeenDropped) return;
+        if (!_hasBeenDropped)
+        {
+            Debug.Log("[Fruit] Annulé: pas encore lâché");
+            return;
+        }
 
         // Vérifie si c'est un autre fruit
         Fruit otherFruit = collision.gameObject.GetComponent<Fruit>();
-        if (otherFruit == null) return;
+        if (otherFruit == null)
+        {
+            Debug.Log("[Fruit] Annulé: l'autre objet n'est pas un Fruit");
+            return;
+        }
 
         // Vérifie que l'autre fruit n'est pas en fusion
-        if (otherFruit._isMerging) return;
+        if (otherFruit._isMerging)
+        {
+            Debug.Log("[Fruit] Annulé: l'autre fruit est en fusion");
+            return;
+        }
 
         // Vérifie que les deux fruits ont les mêmes données
-        if (_fruitData == null || otherFruit._fruitData == null) return;
-        if (_fruitData != otherFruit._fruitData) return;
+        if (_fruitData == null || otherFruit._fruitData == null)
+        {
+            Debug.Log($"[Fruit] Annulé: FruitData null (this: {_fruitData}, other: {otherFruit._fruitData})");
+            return;
+        }
+        
+        // Comparer par nom car les références ScriptableObject peuvent différer
+        if (_fruitData.name != otherFruit._fruitData.name)
+        {
+            Debug.Log($"[Fruit] Annulé: types différents ({_fruitData.name} vs {otherFruit._fruitData.name})");
+            return;
+        }
 
         // Vérifie qu'il y a un fruit suivant (pas de fusion pour la pastèque)
-        if (_fruitData.nextFruit == null) return;
+        if (_fruitData.nextFruit == null)
+        {
+            Debug.Log("[Fruit] Annulé: pas de fruit suivant (c'est la pastèque)");
+            return;
+        }
 
         // Un seul fruit gère la fusion (celui avec le plus petit InstanceID)
-        if (gameObject.GetInstanceID() > collision.gameObject.GetInstanceID()) return;
+        if (gameObject.GetInstanceID() > collision.gameObject.GetInstanceID())
+        {
+            Debug.Log("[Fruit] Annulé: l'autre fruit gère la fusion");
+            return;
+        }
 
+        Debug.Log($"[Fruit] FUSION! {_fruitData.name} -> {_fruitData.nextFruit.name}");
         // Lancer la fusion !
         StartCoroutine(MergeFruits(otherFruit));
     }
@@ -162,19 +199,47 @@ public class Fruit : MonoBehaviour
             yield return null;
         }
 
-        // Ajouter le score
+        // Ajouter le score et créer le nouveau fruit
+        FruitData nextFruit = _fruitData.nextFruit;
+        
         if (GameManager.Instance != null)
         {
             GameManager.Instance.AddScore(_fruitData.score);
             
-            // Créer le nouveau fruit
-            FruitData nextFruit = _fruitData.nextFruit;
-            if (nextFruit != null)
+            // Créer le nouveau fruit via GameManager
+            if (nextFruit != null && nextFruit.prefab != null)
             {
+                Debug.Log($"[Fruit] Spawn du nouveau fruit: {nextFruit.name} à {mergePosition}");
                 Fruit newFruit = GameManager.Instance.SpawnMergedFruit(nextFruit, mergePosition);
                 if (newFruit != null)
                 {
-                    newFruit._hasBeenDropped = true; // Le fruit fusionné est déjà actif
+                    newFruit._hasBeenDropped = true;
+                    Debug.Log($"[Fruit] Nouveau fruit créé avec succès!");
+                }
+                else
+                {
+                    Debug.LogError("[Fruit] SpawnMergedFruit a retourné null!");
+                }
+            }
+            else
+            {
+                Debug.LogError($"[Fruit] nextFruit ou prefab null! nextFruit={nextFruit}, prefab={nextFruit?.prefab}");
+            }
+        }
+        else
+        {
+            Debug.LogWarning("[Fruit] GameManager.Instance est NULL! Création directe du fruit...");
+            
+            // Fallback: créer le fruit directement sans GameManager
+            if (nextFruit != null && nextFruit.prefab != null)
+            {
+                GameObject newFruitObj = Instantiate(nextFruit.prefab, mergePosition, Quaternion.identity);
+                Fruit newFruit = newFruitObj.GetComponent<Fruit>();
+                if (newFruit != null)
+                {
+                    newFruit.Initialize(nextFruit);
+                    newFruit._hasBeenDropped = true;
+                    Debug.Log($"[Fruit] Fruit créé en fallback: {nextFruit.name}");
                 }
             }
         }

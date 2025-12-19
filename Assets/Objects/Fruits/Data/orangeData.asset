@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7599432eacbb08042945883a60db76f4, type: 3}
+  m_Name: orangeData
+  m_EditorClassIdentifier: Assembly-CSharp::FruitData
+  fruitName: Orange
+  score: 10
+  size: 0.3
+  prefab: {fileID: 5378296315314778127, guid: 5cb67aa16b32af841b68334540ec21ef, type: 3}
+  nextFruit: {fileID: 11400000, guid: 6cec1d14dba330249b571dc4221f5a95, type: 2}
+  sprite: {fileID: 0}
+  color: {r: 1, g: 0.34963012, b: 0, a: 1}
