@@ -68,6 +68,33 @@ public class Fruit : MonoBehaviour
     private const string DEFAULT_LAYER = "Default";
     
     /// <summary>
+    /// Active le fruit après une fusion (pas de freeze, directement actif)
+    /// </summary>
+    public void ActivateAfterMerge()
+    {
+        _hasBeenDropped = true;
+        _isMerging = false;
+        
+        // Layer par défaut pour les collisions
+        gameObject.layer = LayerMask.NameToLayer(DEFAULT_LAYER);
+        
+        // Activer le collider
+        if (_collider != null)
+        {
+            _collider.enabled = true;
+        }
+        
+        // Activer la physique et réveiller le Rigidbody
+        if (_rigidbody != null)
+        {
+            _rigidbody.bodyType = RigidbodyType2D.Dynamic;
+            _rigidbody.WakeUp();
+            // Petit impulse vers le bas pour s'assurer qu'il tombe
+            _rigidbody.AddForce(Vector2.down * 0.1f, ForceMode2D.Impulse);
+        }
+    }
+    
+    /// <summary>
     /// Appelé quand le fruit est lâché par le dropper
     /// </summary>
     public void Drop()
@@ -235,7 +262,7 @@ public class Fruit : MonoBehaviour
                 Fruit newFruit = GameManager.Instance.SpawnMergedFruit(nextFruit, mergePosition);
                 if (newFruit != null)
                 {
-                    newFruit._hasBeenDropped = true;
+                    newFruit.ActivateAfterMerge();
                     Debug.Log($"[Fruit] Nouveau fruit créé avec succès!");
                 }
                 else
@@ -260,7 +287,7 @@ public class Fruit : MonoBehaviour
                 if (newFruit != null)
                 {
                     newFruit.Initialize(nextFruit);
-                    newFruit._hasBeenDropped = true;
+                    newFruit.ActivateAfterMerge();
                     Debug.Log($"[Fruit] Fruit créé en fallback: {nextFruit.name}");
                 }
             }

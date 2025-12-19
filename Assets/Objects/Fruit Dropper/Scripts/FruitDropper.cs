@@ -7,6 +7,10 @@ public class FruitDropper : MonoBehaviour
     [SerializeField] private float _speed = 5f;
     [SerializeField] private float _leftLimit = -2.5f;
     [SerializeField] private float _rightLimit = 2.5f;
+    [Tooltip("Assigner le Collider du container pour calculer automatiquement les limites")]
+    [SerializeField] private Collider2D _containerCollider;
+    [Tooltip("Marge par rapport aux bords du container")]
+    [SerializeField] private float _marginFromWalls = 0.5f;
 
     [Header("Fruit Spawning")]
     [SerializeField] private Transform _fruitSpawnPoint;
@@ -58,9 +62,26 @@ public class FruitDropper : MonoBehaviour
         
         _playerInput.ActivateInput();
 
+        // Calculer les limites automatiquement si un container est assigné
+        CalculateLimitsFromContainer();
+
         // Préparer le premier fruit
         _nextFruitData = GetRandomFruitData();
         SpawnNextFruit();
+    }
+
+    /// <summary>
+    /// Calcule les limites de déplacement à partir du collider du container
+    /// </summary>
+    private void CalculateLimitsFromContainer()
+    {
+        if (_containerCollider != null)
+        {
+            Bounds bounds = _containerCollider.bounds;
+            _leftLimit = bounds.min.x + _marginFromWalls;
+            _rightLimit = bounds.max.x - _marginFromWalls;
+            Debug.Log($"[FruitDropper] Limites calculées: gauche={_leftLimit}, droite={_rightLimit}");
+        }
     }
 
     private void Update()
