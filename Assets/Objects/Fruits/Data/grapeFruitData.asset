@@ -16,6 +16,6 @@ MonoBehaviour:
   score: 28
   size: 0.7032731
   prefab: {fileID: 5378296315314778127, guid: d8a32525dd705cc4d9a7620e8b75367b, type: 3}
-  nextFruit: {fileID: 0}
+  nextFruit: {fileID: 11400000, guid: 58a8984c16e349646b49152f1a436780, type: 2}
   sprite: {fileID: 0}
   color: {r: 1, g: 0.5871381, b: 0.23113209, a: 1}

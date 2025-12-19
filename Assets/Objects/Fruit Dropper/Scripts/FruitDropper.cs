@@ -80,8 +80,24 @@ public class FruitDropper : MonoBehaviour
             Bounds bounds = _containerCollider.bounds;
             _leftLimit = bounds.min.x + _marginFromWalls;
             _rightLimit = bounds.max.x - _marginFromWalls;
-            Debug.Log($"[FruitDropper] Limites calculées: gauche={_leftLimit}, droite={_rightLimit}");
+            Debug.Log($"[FruitDropper] Limites calculées depuis container: gauche={_leftLimit}, droite={_rightLimit}");
         }
+        else
+        {
+            Debug.LogWarning($"[FruitDropper] Pas de Container Collider assigné! Utilisation des limites manuelles: gauche={_leftLimit}, droite={_rightLimit}");
+        }
+        
+        // Appliquer les limites immédiatement à la position actuelle
+        ClampPosition();
+    }
+
+    /// <summary>
+    /// Force la position du dropper dans les limites
+    /// </summary>
+    private void ClampPosition()
+    {
+        float clampedX = Mathf.Clamp(transform.position.x, _leftLimit, _rightLimit);
+        transform.position = new Vector3(clampedX, transform.position.y, transform.position.z);
     }
 
     private void Update()
@@ -159,18 +175,9 @@ public class FruitDropper : MonoBehaviour
     {
         if (_currentFruit == null) return;
 
-        Debug.Log($"[FruitDropper] Drop du fruit: {_currentFruit.FruitData?.name}");
-
-        // Sauvegarder la position actuelle du fruit AVANT de le détacher
         Vector3 fruitWorldPos = _currentFruit.transform.position;
-        
-        // Détacher le fruit du dropper (sans changer sa position world)
         _currentFruit.transform.SetParent(_fruitsContainer, true);
-        
-        // S'assurer que la position est correcte après détachement
         _currentFruit.transform.position = fruitWorldPos;
-        
-        // Activer la physique du fruit APRÈS le détachement
         _currentFruit.Drop();
 
         // Reset
@@ -205,8 +212,6 @@ public class FruitDropper : MonoBehaviour
         {
             _currentFruit.Initialize(_nextFruitData);
             _currentFruit.Freeze(); // Empêche le fruit de tomber et change le layer
-            
-            Debug.Log($"[FruitDropper] Nouveau fruit prêt: {_nextFruitData.name}");
         }
     }
 
