@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FruitData
   fruitName: WaterMelon
   score: 45
-  size: 0.5
+  size: 1.20143
   prefab: {fileID: 5378296315314778127, guid: a7ec16a7ba623374d8282a9eb0dcdb29, type: 3}
   nextFruit: {fileID: 0}
   sprite: {fileID: 0}

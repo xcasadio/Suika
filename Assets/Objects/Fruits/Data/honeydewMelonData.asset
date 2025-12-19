@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FruitData
   fruitName: HoneydewMelon
   score: 36
-  size: 0.45
+  size: 0.90568
   prefab: {fileID: 5378296315314778127, guid: dac6407870f1c8641bb165bc72974e99, type: 3}
   nextFruit: {fileID: 0}
   sprite: {fileID: 0}

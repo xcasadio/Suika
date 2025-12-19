@@ -63,12 +63,25 @@ public class Fruit : MonoBehaviour
         transform.localScale = Vector3.one * _fruitData.size;
     }
 
+    // Layer names
+    private const string HELD_FRUIT_LAYER = "HeldFruit";
+    private const string DEFAULT_LAYER = "Default";
+    
     /// <summary>
     /// Appelé quand le fruit est lâché par le dropper
     /// </summary>
     public void Drop()
     {
         _hasBeenDropped = true;
+        
+        // Remettre le layer par défaut pour les collisions
+        gameObject.layer = LayerMask.NameToLayer(DEFAULT_LAYER);
+        
+        // Réactiver le collider
+        if (_collider != null)
+        {
+            _collider.enabled = true;
+        }
         
         if (_rigidbody != null)
         {
@@ -82,6 +95,15 @@ public class Fruit : MonoBehaviour
     public void Freeze()
     {
         _hasBeenDropped = false;
+        
+        // Changer le layer pour éviter les collisions avec le dropper
+        gameObject.layer = LayerMask.NameToLayer(HELD_FRUIT_LAYER);
+        
+        // Réactiver le collider (le layer empêche les collisions indésirables)
+        if (_collider != null)
+        {
+            _collider.enabled = true;
+        }
         
         if (_rigidbody != null)
         {

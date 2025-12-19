@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FruitData
   fruitName: Apple
   score: 15
-  size: 0.35
+  size: 0.42
   prefab: {fileID: 5378296315314778127, guid: acba896c688c0f1488360fe544a1ee42, type: 3}
   nextFruit: {fileID: 11400000, guid: 978863dc5b4b61e46b05bca5cc6b926b, type: 2}
   sprite: {fileID: 0}

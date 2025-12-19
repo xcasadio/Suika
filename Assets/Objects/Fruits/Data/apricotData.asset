@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7599432eacbb08042945883a60db76f4, type: 3}
   m_Name: apricotData
   m_EditorClassIdentifier: Assembly-CSharp::FruitData
-  fruitName: Apple
-  score: 15
-  size: 0.35
+  fruitName: Apricot
+  score: 21
+  size: 0.5165024
   prefab: {fileID: 5378296315314778127, guid: 46962251ef993834b94b1bb2eaaa8a89, type: 3}
   nextFruit: {fileID: 11400000, guid: 4ff941f74d7e3e647befa6533b1a7ff1, type: 2}
   sprite: {fileID: 0}
