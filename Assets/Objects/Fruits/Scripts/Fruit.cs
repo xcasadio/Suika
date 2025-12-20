@@ -90,23 +90,32 @@ public class Fruit : MonoBehaviour
     {
         _hasBeenDropped = true;
         _isMerging = false;
+        _timeSinceDropped = 0f; // Reset pour l'immunité game over
         
         // Layer par défaut pour les collisions
         gameObject.layer = LayerMask.NameToLayer(DEFAULT_LAYER);
         
-        // Activer le collider
-        if (_collider != null)
-        {
-            _collider.enabled = true;
-        }
-        
-        // Activer la physique et réveiller le Rigidbody
+        // Activer la physique AVANT le collider pour éviter les chevauchements
         if (_rigidbody != null)
         {
             _rigidbody.bodyType = RigidbodyType2D.Dynamic;
             _rigidbody.WakeUp();
-            // Petit impulse vers le bas pour s'assurer qu'il tombe
-            _rigidbody.AddForce(Vector2.down * 0.1f, ForceMode2D.Impulse);
+            
+            // Force vers le haut pour pousser le fruit hors des autres
+            _rigidbody.AddForce(Vector2.up * 2f, ForceMode2D.Impulse);
+        }
+        
+        // Activer le collider après un court délai pour laisser la physique se stabiliser
+        StartCoroutine(EnableColliderDelayed(0.05f));
+    }
+    
+    private System.Collections.IEnumerator EnableColliderDelayed(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        
+        if (_collider != null)
+        {
+            _collider.enabled = true;
         }
     }
     

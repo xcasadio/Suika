@@ -154,7 +154,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -4.672772, y: 0.16053283}
+  m_Offset: {x: -7.265744, y: -0.070581794}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -164,7 +164,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 10.345544, y: 3.1338084}
+  m_Size: {x: 15.531488, y: 1.8573775}
   m_EdgeRadius: 0
 --- !u!1 &881785876592068078
 GameObject:
@@ -191,12 +191,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 881785876592068078}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 1.54708, y: 1.699, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0.7071068, w: 0.7071068}
+  m_LocalPosition: {x: -0.52947575, y: -2.280831, z: 0}
+  m_LocalScale: {x: 4.169098, y: 4.169098, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4682323404657756954}
+  m_Father: {fileID: 790830854345901600}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!61 &4714028033764102041
 BoxCollider2D:
@@ -272,8 +272,8 @@ Transform:
   m_GameObject: {fileID: 1442290472560567908}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.087, y: 0.2124, z: 0}
-  m_LocalScale: {x: 0.058914147, y: 3.2177339, z: 1}
+  m_LocalPosition: {x: -0.087, y: -0.033, z: 0}
+  m_LocalScale: {x: 0.058914147, y: 2.6325085, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4682323404657756954}
@@ -398,7 +398,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -21.806286, y: 0}
+  m_Offset: {x: -21.806286, y: 0.07397005}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -408,7 +408,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 44.61257, y: 1}
+  m_Size: {x: 44.61257, y: 1.3497808}
   m_EdgeRadius: 0
 --- !u!1 &2876671344880387722
 GameObject:
@@ -443,7 +443,6 @@ Transform:
   - {fileID: 6481549729142985697}
   - {fileID: 1262998303904664038}
   - {fileID: 5211627814905872089}
-  - {fileID: 4526452313410852781}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5302128842727729183
@@ -474,8 +473,8 @@ Transform:
   m_GameObject: {fileID: 5302128842727729183}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 2.0818, y: 0.2124, z: 0}
-  m_LocalScale: {x: 0.058914147, y: 3.2177339, z: 1}
+  m_LocalPosition: {x: 2.0818, y: -0.032, z: 0}
+  m_LocalScale: {x: 0.058914147, y: 2.632509, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4682323404657756954}
@@ -600,7 +599,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 17.133512, y: 0}
+  m_Offset: {x: 17.133512, y: 0.06530455}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -610,7 +609,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 35.267025, y: 1}
+  m_Size: {x: 35.267025, y: 1.2668521}
   m_EdgeRadius: 0
 --- !u!1001 &7628658700065608408
 PrefabInstance:
@@ -620,13 +619,17 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4682323404657756954}
     m_Modifications:
+    - target: {fileID: 2036220188478230775, guid: a221acd92ed426148a3ddbb5b532b37c, type: 3}
+      propertyPath: _speed
+      value: 1.5
+      objectReference: {fileID: 0}
     - target: {fileID: 7144935329142559992, guid: a221acd92ed426148a3ddbb5b532b37c, type: 3}
       propertyPath: m_LocalPosition.x
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7144935329142559992, guid: a221acd92ed426148a3ddbb5b532b37c, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.826
+      value: 1.449
       objectReference: {fileID: 0}
     - target: {fileID: 7144935329142559992, guid: a221acd92ed426148a3ddbb5b532b37c, type: 3}
       propertyPath: m_LocalPosition.z
@@ -666,7 +669,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 7144935329142559992, guid: a221acd92ed426148a3ddbb5b532b37c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4526452313410852781}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a221acd92ed426148a3ddbb5b532b37c, type: 3}
 --- !u!4 &790830854345901600 stripped

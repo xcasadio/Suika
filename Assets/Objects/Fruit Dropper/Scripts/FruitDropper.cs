@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 public class FruitDropper : MonoBehaviour
 {
     [Header("Movement")]
-    [SerializeField] private float _speed = 5f;
+    [SerializeField] private float _speed = 1.5f;
     [SerializeField] private float _leftLimit = -2.5f;
     [SerializeField] private float _rightLimit = 2.5f;
     [Tooltip("Assigner le Collider du container pour calculer automatiquement les limites")]
