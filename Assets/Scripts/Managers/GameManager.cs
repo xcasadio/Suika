@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
@@ -17,6 +18,7 @@ public class GameManager : MonoBehaviour
     [Header("Settings")]
     [SerializeField] private float _gameOverDelay = 2f;
     [SerializeField] private Transform _fruitsContainer;
+    [SerializeField] private string _gameOverSceneName = "gameover-scene";
 
     [Header("Events")]
     public UnityEvent<int> OnScoreChanged;
@@ -113,6 +115,18 @@ public class GameManager : MonoBehaviour
         _isGameOver = true;
         OnGameOver?.Invoke();
         Debug.Log("Game Over! Score final: " + _currentScore);
+        
+        // Sauvegarder les données pour la scène Game Over
+        if (GameData.Instance != null)
+        {
+            GameData.Instance.SaveGameOver(_currentScore, SceneManager.GetActiveScene().name);
+        }
+        
+        // Charger la scène Game Over
+        if (!string.IsNullOrEmpty(_gameOverSceneName))
+        {
+            SceneManager.LoadScene(_gameOverSceneName);
+        }
     }
 
     /// <summary>
