@@ -9,6 +9,13 @@ public class Fruit : MonoBehaviour
     [Header("State")]
     [SerializeField] private bool _hasBeenDropped = false;
     [SerializeField] private bool _isMerging = false;
+    
+    [Header("Game Over Settings")]
+    [SerializeField] private float _gameOverDelay = 2f; // Temps dans la zone avant game over
+    [SerializeField] private float _immunityAfterDrop = 1f; // Immunité après avoir été lâché
+    
+    private float _timeInGameOverZone = 0f;
+    private float _timeSinceDropped = 0f;
 
     // Propriétés publiques
     public FruitData FruitData => _fruitData;
@@ -33,6 +40,15 @@ public class Fruit : MonoBehaviour
         if (_fruitData != null)
         {
             ApplyFruitData();
+        }
+    }
+
+    private void Update()
+    {
+        // Compter le temps depuis le drop
+        if (_hasBeenDropped)
+        {
+            _timeSinceDropped += Time.deltaTime;
         }
     }
 
@@ -253,14 +269,30 @@ public class Fruit : MonoBehaviour
 
     private void OnTriggerStay2D(Collider2D collision)
     {
-        // Vérifier si c'est la ligne de game over
         if (!_hasBeenDropped) return;
         if (_isMerging) return;
         
+        // Immunité temporaire après avoir été lâché
+        if (_timeSinceDropped < _immunityAfterDrop) return;
+        
         if (collision.CompareTag("GameOverLine"))
         {
-            // TODO: Implémenter un délai avant game over
-            // GameManager.Instance?.TriggerGameOver();
+            _timeInGameOverZone += Time.deltaTime;
+            
+            // Game over seulement après un délai
+            if (_timeInGameOverZone >= _gameOverDelay)
+            {
+                GameManager.Instance?.TriggerGameOver();
+            }
+        }
+    }
+    
+    private void OnTriggerExit2D(Collider2D collision)
+    {
+        // Reset le timer si le fruit sort de la zone
+        if (collision.CompareTag("GameOverLine"))
+        {
+            _timeInGameOverZone = 0f;
         }
     }
 }

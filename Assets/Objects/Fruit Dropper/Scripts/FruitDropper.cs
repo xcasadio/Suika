@@ -46,21 +46,26 @@ public class FruitDropper : MonoBehaviour
 
     private void Start()
     {
-        // Setup input actions
+        // Setup input actions - chercher dans toutes les action maps
         _moveAction = _playerInput.actions.FindAction("Move");
-        
-        // Chercher l'action de drop (essaie plusieurs noms courants)
         _dropAction = _playerInput.actions.FindAction("Fire") 
                    ?? _playerInput.actions.FindAction("Drop")
                    ?? _playerInput.actions.FindAction("Attack")
                    ?? _playerInput.actions.FindAction("Submit");
         
-        if (_dropAction == null)
+        // Activer les actions trouvées
+        _moveAction?.Enable();
+        _dropAction?.Enable();
+        
+        if (_moveAction == null)
         {
-            Debug.LogError("[FruitDropper] Action 'Fire/Drop/Attack/Submit' non trouvée! Ajoutez une action 'Fire' dans vos Input Actions.");
+            Debug.LogError("[FruitDropper] Action 'Move' non trouvée! Vérifiez votre Input Actions asset.");
         }
         
-        _playerInput.ActivateInput();
+        if (_dropAction == null)
+        {
+            Debug.LogError("[FruitDropper] Action 'Fire/Drop/Attack/Submit' non trouvée!");
+        }
 
         // Calculer les limites automatiquement si un container est assigné
         CalculateLimitsFromContainer();
@@ -80,15 +85,15 @@ public class FruitDropper : MonoBehaviour
             Bounds bounds = _containerCollider.bounds;
             _leftLimit = bounds.min.x + _marginFromWalls;
             _rightLimit = bounds.max.x - _marginFromWalls;
-            Debug.Log($"[FruitDropper] Limites calculées depuis container: gauche={_leftLimit}, droite={_rightLimit}");
+            Debug.Log($"[FruitDropper] Limites: gauche={_leftLimit:F2}, droite={_rightLimit:F2}, position actuelle={transform.position.x:F2}");
         }
         else
         {
-            Debug.LogWarning($"[FruitDropper] Pas de Container Collider assigné! Utilisation des limites manuelles: gauche={_leftLimit}, droite={_rightLimit}");
+            Debug.LogWarning($"[FruitDropper] Pas de Container Collider assigné! Limites manuelles: gauche={_leftLimit}, droite={_rightLimit}");
         }
         
-        // Appliquer les limites immédiatement à la position actuelle
-        ClampPosition();
+        // Ne PAS forcer la position au démarrage - laisser le dropper où il est placé dans l'éditeur
+        // ClampPosition() sera appelé pendant le mouvement
     }
 
     /// <summary>
@@ -125,6 +130,8 @@ public class FruitDropper : MonoBehaviour
     /// </summary>
     private void HandleMovement()
     {
+        if (_moveAction == null) return;
+        
         Vector2 moveValue = _moveAction.ReadValue<Vector2>();
 
         if (moveValue.x != 0f)
