@@ -2,9 +2,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using TMPro;
 
-/// <summary>
-/// Gère l'écran de Game Over (scène dédiée)
-/// </summary>
 public class GameOverScene : MonoBehaviour
 {
     [Header("Scene Names")]
@@ -13,11 +10,10 @@ public class GameOverScene : MonoBehaviour
     [Header("UI References")]
     [SerializeField] private TMP_Text _finalScoreText;
     [SerializeField] private TMP_Text _bestScoreText;
-    [SerializeField] private TMP_Text _newBestText; // Optionnel: "NEW BEST!"
+    [SerializeField] private TMP_Text _newBestText;
 
     private void Start()
     {
-        // Afficher les scores depuis GameData
         if (GameData.Instance != null)
         {
             if (_finalScoreText != null)
@@ -30,11 +26,9 @@ public class GameOverScene : MonoBehaviour
                 _bestScoreText.text = GameData.Instance.BestScore.ToString();
             }
             
-            // Afficher "NEW BEST!" si c'est un nouveau record
             if (_newBestText != null)
             {
-                _newBestText.gameObject.SetActive(
-                    GameData.Instance.LastScore >= GameData.Instance.BestScore
+                _newBestText.gameObject.SetActive(GameData.Instance.LastScore >= GameData.Instance.BestScore
                 );
             }
         }
@@ -42,9 +36,6 @@ public class GameOverScene : MonoBehaviour
         Time.timeScale = 1f;
     }
 
-    /// <summary>
-    /// Rejouer la dernière scène
-    /// </summary>
     public void Retry()
     {
         if (GameData.Instance != null && !string.IsNullOrEmpty(GameData.Instance.LastSceneName))
@@ -53,14 +44,10 @@ public class GameOverScene : MonoBehaviour
         }
         else
         {
-            // Fallback: retour au titre
             SceneManager.LoadScene(_titleSceneName);
         }
     }
 
-    /// <summary>
-    /// Retour au titre
-    /// </summary>
     public void GoToTitle()
     {
         SceneManager.LoadScene(_titleSceneName);

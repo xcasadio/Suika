@@ -13,13 +13,11 @@ public class ScoreUI : MonoBehaviour
 
     private void Start()
     {
-        // S'abonner aux events du GameManager
         if (GameManager.Instance != null)
         {
             GameManager.Instance.OnScoreChanged.AddListener(UpdateScore);
             GameManager.Instance.OnBestScoreChanged.AddListener(UpdateBestScore);
             
-            // Afficher les scores initiaux
             UpdateScore(GameManager.Instance.CurrentScore);
             UpdateBestScore(GameManager.Instance.BestScore);
         }
@@ -31,7 +29,6 @@ public class ScoreUI : MonoBehaviour
 
     private void OnDestroy()
     {
-        // Se désabonner des events
         if (GameManager.Instance != null)
         {
             GameManager.Instance.OnScoreChanged.RemoveListener(UpdateScore);

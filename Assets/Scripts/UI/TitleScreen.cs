@@ -20,9 +20,6 @@ public class TitleScreen : MonoBehaviour
         if (_loadingPanel != null) _loadingPanel.SetActive(false);
     }
 
-    /// <summary>
-    /// Lance le jeu (appelé par le bouton Play)
-    /// </summary>
     public void PlayGame()
     {
         if (_loadingPanel != null) _loadingPanel.SetActive(true);
@@ -31,9 +28,6 @@ public class TitleScreen : MonoBehaviour
         SceneManager.LoadScene(_gameSceneName);
     }
 
-    /// <summary>
-    /// Quitte le jeu (appelé par le bouton Quit)
-    /// </summary>
     public void QuitGame()
     {
         Debug.Log("Quit Game");

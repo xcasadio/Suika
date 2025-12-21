@@ -25,19 +25,14 @@ public class GameData : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
         
-        // Charger le meilleur score
         BestScore = PlayerPrefs.GetInt("BestScore", 0);
     }
 
-    /// <summary>
-    /// Sauvegarde les données de fin de partie
-    /// </summary>
     public void SaveGameOver(int score, string sceneName)
     {
         LastScore = score;
         LastSceneName = sceneName;
         
-        // Mettre à jour le meilleur score
         if (score > BestScore)
         {
             BestScore = score;

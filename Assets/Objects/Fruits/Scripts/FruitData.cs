@@ -10,7 +10,7 @@ public class FruitData : ScriptableObject
     
     [Header("References")]
     public GameObject prefab;
-    public FruitData nextFruit; // Le fruit résultant de la fusion (null si c'est la pastèque)
+    public FruitData nextFruit; // Fruit after merging
     
     [Header("Visuals")]
     public Sprite sprite;

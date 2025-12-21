@@ -17,12 +17,10 @@ public class Fruit : MonoBehaviour
     private float _timeInGameOverZone = 0f;
     private float _timeSinceDropped = 0f;
 
-    // Propriétés publiques
     public FruitData FruitData => _fruitData;
     public bool HasBeenDropped => _hasBeenDropped;
     public bool IsMerging => _isMerging;
 
-    // Composants cachés
     private Rigidbody2D _rigidbody;
     private Collider2D _collider;
     private SpriteRenderer _spriteRenderer;
@@ -36,7 +34,6 @@ public class Fruit : MonoBehaviour
 
     private void Start()
     {
-        // Appliquer les visuels si FruitData est assigné
         if (_fruitData != null)
         {
             ApplyFruitData();
@@ -45,54 +42,41 @@ public class Fruit : MonoBehaviour
 
     private void Update()
     {
-        // Compter le temps depuis le drop
         if (_hasBeenDropped)
         {
             _timeSinceDropped += Time.deltaTime;
         }
     }
 
-    /// <summary>
-    /// Initialise le fruit avec ses données
-    /// </summary>
     public void Initialize(FruitData data)
     {
         _fruitData = data;
         ApplyFruitData();
     }
 
-    /// <summary>
-    /// Applique les données visuelles du fruit
-    /// </summary>
     private void ApplyFruitData()
     {
         if (_fruitData == null) return;
 
-        // Appliquer le sprite si disponible
         if (_spriteRenderer != null && _fruitData.sprite != null)
         {
             _spriteRenderer.sprite = _fruitData.sprite;
             _spriteRenderer.color = _fruitData.color;
         }
 
-        // Appliquer la taille
         transform.localScale = Vector3.one * _fruitData.size;
     }
 
-    // Layer names
+    //physics
     private const string HELD_FRUIT_LAYER = "HeldFruit";
     private const string DEFAULT_LAYER = "Default";
     
-    /// <summary>
-    /// Active le fruit après une fusion (pas de freeze, directement actif)
-    /// </summary>
     public void ActivateAfterMerge()
     {
         _hasBeenDropped = true;
         _isMerging = false;
         _timeSinceDropped = 0f; // Reset pour l'immunité game over
         
-        // Layer par défaut pour les collisions
         gameObject.layer = LayerMask.NameToLayer(DEFAULT_LAYER);
         
         // Activer la physique AVANT le collider pour éviter les chevauchements
@@ -109,7 +93,7 @@ public class Fruit : MonoBehaviour
         StartCoroutine(EnableColliderDelayed(0.05f));
     }
     
-    private System.Collections.IEnumerator EnableColliderDelayed(float delay)
+    private IEnumerator EnableColliderDelayed(float delay)
     {
         yield return new WaitForSeconds(delay);
         
@@ -119,17 +103,12 @@ public class Fruit : MonoBehaviour
         }
     }
     
-    /// <summary>
-    /// Appelé quand le fruit est lâché par le dropper
-    /// </summary>
     public void Drop()
     {
         _hasBeenDropped = true;
         
-        // Remettre le layer par défaut pour les collisions
         gameObject.layer = LayerMask.NameToLayer(DEFAULT_LAYER);
         
-        // Réactiver le collider
         if (_collider != null)
         {
             _collider.enabled = true;
@@ -167,49 +146,33 @@ public class Fruit : MonoBehaviour
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        // Ne pas fusionner si déjà en cours de fusion
         if (_isMerging) return;
-        
-        // Ne pas fusionner si pas encore lâché
         if (!_hasBeenDropped) return;
 
-        // Vérifie si c'est un autre fruit
         Fruit otherFruit = collision.gameObject.GetComponent<Fruit>();
         if (otherFruit == null) return;
 
-        // Vérifie que l'autre fruit n'est pas en fusion
         if (otherFruit._isMerging) return;
 
-        // Vérifie que les deux fruits ont les mêmes données
         if (_fruitData == null || otherFruit._fruitData == null) return;
         
-        // Comparer par nom car les références ScriptableObject peuvent différer
         if (_fruitData.name != otherFruit._fruitData.name) return;
 
-        // Vérifie qu'il y a un fruit suivant (pas de fusion pour la pastèque)
         if (_fruitData.nextFruit == null) return;
 
-        // Un seul fruit gère la fusion (celui avec le plus petit InstanceID)
         if (gameObject.GetInstanceID() > collision.gameObject.GetInstanceID()) return;
 
-        // Lancer la fusion !
         StartCoroutine(MergeFruits(otherFruit));
     }
 
-    /// <summary>
-    /// Coroutine de fusion de deux fruits
-    /// </summary>
     private IEnumerator MergeFruits(Fruit otherFruit)
     {
-        // Marquer les deux fruits comme en fusion
         _isMerging = true;
         otherFruit._isMerging = true;
 
-        // Désactiver la physique des deux fruits
         if (_rigidbody != null) _rigidbody.bodyType = RigidbodyType2D.Kinematic;
         if (otherFruit._rigidbody != null) otherFruit._rigidbody.bodyType = RigidbodyType2D.Kinematic;
 
-        // Désactiver les colliders
         if (_collider != null) _collider.enabled = false;
         if (otherFruit._collider != null) otherFruit._collider.enabled = false;
 
@@ -245,7 +208,6 @@ public class Fruit : MonoBehaviour
         {
             GameManager.Instance.AddScore(_fruitData.score);
             
-            // Créer le nouveau fruit via GameManager
             if (nextFruit != null && nextFruit.prefab != null)
             {
                 Fruit newFruit = GameManager.Instance.SpawnMergedFruit(nextFruit, mergePosition);
@@ -257,6 +219,8 @@ public class Fruit : MonoBehaviour
         }
         else
         {
+            //A supprimer ne devrait jamais arriver
+
             // Fallback: créer le fruit directement sans GameManager
             if (nextFruit != null && nextFruit.prefab != null)
             {
@@ -271,7 +235,6 @@ public class Fruit : MonoBehaviour
             }
         }
 
-        // Détruire les deux fruits originaux
         Destroy(otherFruit.gameObject);
         Destroy(gameObject);
     }
@@ -280,15 +243,12 @@ public class Fruit : MonoBehaviour
     {
         if (!_hasBeenDropped) return;
         if (_isMerging) return;
-        
-        // Immunité temporaire après avoir été lâché
         if (_timeSinceDropped < _immunityAfterDrop) return;
         
         if (collision.CompareTag("GameOverLine"))
         {
             _timeInGameOverZone += Time.deltaTime;
             
-            // Game over seulement après un délai
             if (_timeInGameOverZone >= _gameOverDelay)
             {
                 GameManager.Instance?.TriggerGameOver();
@@ -298,7 +258,6 @@ public class Fruit : MonoBehaviour
     
     private void OnTriggerExit2D(Collider2D collision)
     {
-        // Reset le timer si le fruit sort de la zone
         if (collision.CompareTag("GameOverLine"))
         {
             _timeInGameOverZone = 0f;

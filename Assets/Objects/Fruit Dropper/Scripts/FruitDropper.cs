@@ -7,19 +7,14 @@ public class FruitDropper : MonoBehaviour
     [SerializeField] private float _speed = 1.5f;
     [SerializeField] private float _leftLimit = -2.5f;
     [SerializeField] private float _rightLimit = 2.5f;
-    [Tooltip("Assigner le Collider du container pour calculer automatiquement les limites")]
+    [Tooltip("Used to compute movement limits")]
     [SerializeField] private Collider2D _containerCollider;
-    [Tooltip("Marge par rapport aux bords du container")]
     [SerializeField] private float _marginFromWalls = 0.5f;
 
     [Header("Fruit Spawning")]
     [SerializeField] private Transform _fruitSpawnPoint;
     [SerializeField] private float _dropCooldown = 0.5f;
-    [SerializeField] private int _maxRandomFruitIndex = 3; // Seuls Cherry, Strawberry, Raspberry peuvent spawn
-    
-    [Header("Fruit Data (si pas de GameManager)")]
-    [Tooltip("Liste des fruits utilisable si GameManager n'est pas configuré")]
-    [SerializeField] private FruitData[] _localFruitDataList;
+    [SerializeField] private int _maxRandomFruitIndex = 3; // Cherry, Strawberry and Raspberry
 
     [Header("Preview")]
     [SerializeField] private Transform _nextFruitPreviewPoint;
@@ -28,12 +23,10 @@ public class FruitDropper : MonoBehaviour
     [Header("References")]
     [SerializeField] private Transform _fruitsContainer;
 
-    // Input
     private PlayerInput _playerInput;
     private InputAction _moveAction;
     private InputAction _dropAction;
 
-    // State
     private Fruit _currentFruit;
     private FruitData _nextFruitData;
     private bool _canDrop = true;
@@ -46,14 +39,12 @@ public class FruitDropper : MonoBehaviour
 
     private void Start()
     {
-        // Setup input actions - chercher dans toutes les action maps
         _moveAction = _playerInput.actions.FindAction("Move");
         _dropAction = _playerInput.actions.FindAction("Fire") 
                    ?? _playerInput.actions.FindAction("Drop")
                    ?? _playerInput.actions.FindAction("Attack")
                    ?? _playerInput.actions.FindAction("Submit");
         
-        // Activer les actions trouvées
         _moveAction?.Enable();
         _dropAction?.Enable();
         
@@ -67,17 +58,12 @@ public class FruitDropper : MonoBehaviour
             Debug.LogError("[FruitDropper] Action 'Fire/Drop/Attack/Submit' non trouvée!");
         }
 
-        // Calculer les limites automatiquement si un container est assigné
         CalculateLimitsFromContainer();
 
-        // Préparer le premier fruit
         _nextFruitData = GetRandomFruitData();
         SpawnNextFruit();
     }
 
-    /// <summary>
-    /// Calcule les limites de déplacement à partir du collider du container
-    /// </summary>
     private void CalculateLimitsFromContainer()
     {
         if (_containerCollider != null)
@@ -91,18 +77,6 @@ public class FruitDropper : MonoBehaviour
         {
             Debug.LogWarning($"[FruitDropper] Pas de Container Collider assigné! Limites manuelles: gauche={_leftLimit}, droite={_rightLimit}");
         }
-        
-        // Ne PAS forcer la position au démarrage - laisser le dropper où il est placé dans l'éditeur
-        // ClampPosition() sera appelé pendant le mouvement
-    }
-
-    /// <summary>
-    /// Force la position du dropper dans les limites
-    /// </summary>
-    private void ClampPosition()
-    {
-        float clampedX = Mathf.Clamp(transform.position.x, _leftLimit, _rightLimit);
-        transform.position = new Vector3(clampedX, transform.position.y, transform.position.z);
     }
 
     private void Update()
@@ -113,9 +87,6 @@ public class FruitDropper : MonoBehaviour
         UpdateCurrentFruitPosition();
     }
 
-    /// <summary>
-    /// Met à jour la position du fruit actuel pour qu'il suive le dropper
-    /// </summary>
     private void UpdateCurrentFruitPosition()
     {
         if (_currentFruit != null)
@@ -125,9 +96,6 @@ public class FruitDropper : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Gère le déplacement horizontal du dropper
-    /// </summary>
     private void HandleMovement()
     {
         if (_moveAction == null) return;
@@ -136,19 +104,12 @@ public class FruitDropper : MonoBehaviour
 
         if (moveValue.x != 0f)
         {
-            // Calculer la nouvelle position
             float newX = transform.position.x + (moveValue.x * _speed * Time.deltaTime);
-            
-            // Appliquer les limites
             newX = Mathf.Clamp(newX, _leftLimit, _rightLimit);
-            
             transform.position = new Vector3(newX, transform.position.y, transform.position.z);
         }
     }
 
-    /// <summary>
-    /// Gère le cooldown entre les drops
-    /// </summary>
     private void HandleDropCooldown()
     {
         if (!_canDrop)
@@ -162,9 +123,6 @@ public class FruitDropper : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Gère l'input pour lâcher le fruit
-    /// </summary>
     private void HandleDrop()
     {
         if (_dropAction == null) return;
@@ -175,9 +133,6 @@ public class FruitDropper : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Lâche le fruit actuel
-    /// </summary>
     private void DropFruit()
     {
         if (_currentFruit == null) return;
@@ -192,14 +147,10 @@ public class FruitDropper : MonoBehaviour
         _canDrop = false;
         _dropTimer = _dropCooldown;
 
-        // Préparer le prochain fruit
         _nextFruitData = GetRandomFruitData();
         UpdateNextFruitPreview();
     }
 
-    /// <summary>
-    /// Spawn le prochain fruit sur le dropper
-    /// </summary>
     private void SpawnNextFruit()
     {
         if (_nextFruitData == null || _nextFruitData.prefab == null)
@@ -208,7 +159,6 @@ public class FruitDropper : MonoBehaviour
             return;
         }
 
-        // Position de spawn
         Vector3 spawnPos = _fruitSpawnPoint != null ? _fruitSpawnPoint.position : transform.position;
 
         // Créer le fruit SANS parent pour éviter les interférences physiques
@@ -222,28 +172,18 @@ public class FruitDropper : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Obtient un FruitData aléatoire (parmi les petits fruits)
-    /// </summary>
     private FruitData GetRandomFruitData()
     {
         FruitData[] fruits = null;
         
-        // Utiliser le GameManager si disponible
         if (GameManager.Instance != null && GameManager.Instance.FruitDataList != null && GameManager.Instance.FruitDataList.Length > 0)
         {
             fruits = GameManager.Instance.FruitDataList;
         }
-        // Sinon utiliser la liste locale
-        else if (_localFruitDataList != null && _localFruitDataList.Length > 0)
-        {
-            fruits = _localFruitDataList;
-            Debug.Log("[FruitDropper] Utilisation de la liste locale de fruits");
-        }
         
         if (fruits == null || fruits.Length == 0)
         {
-            Debug.LogError("[FruitDropper] Aucune liste de fruits configurée! Ajoutez des FruitData dans 'Local Fruit Data List' ou configurez le GameManager.");
+            Debug.LogError("[FruitDropper] No GameManager");
             return null;
         }
         
@@ -253,18 +193,13 @@ public class FruitDropper : MonoBehaviour
         return fruits[Random.Range(0, maxIndex)];
     }
 
-    /// <summary>
-    /// Met à jour l'aperçu du prochain fruit
-    /// </summary>
     private void UpdateNextFruitPreview()
     {
-        // Détruire l'ancien aperçu
         if (_nextFruitPreview != null)
         {
             Destroy(_nextFruitPreview);
         }
 
-        // Créer le nouvel aperçu si on a un point de preview et un fruit
         if (_nextFruitPreviewPoint != null && _nextFruitData != null && _nextFruitData.prefab != null)
         {
             _nextFruitPreview = Instantiate(_nextFruitData.prefab, _nextFruitPreviewPoint.position, Quaternion.identity, _nextFruitPreviewPoint);
@@ -287,30 +222,22 @@ public class FruitDropper : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Appelé quand le jeu est game over
-    /// </summary>
     public void OnGameOver()
     {
         _canDrop = false;
         
-        // Détruire le fruit actuel s'il existe
         if (_currentFruit != null)
         {
             Destroy(_currentFruit.gameObject);
             _currentFruit = null;
         }
 
-        // Détruire le preview
         if (_nextFruitPreview != null)
         {
             Destroy(_nextFruitPreview);
         }
     }
 
-    /// <summary>
-    /// Réinitialise le dropper pour une nouvelle partie
-    /// </summary>
     public void Reset()
     {
         _canDrop = true;

@@ -33,7 +33,6 @@ public class GameManager : MonoBehaviour
 
     private void Awake()
     {
-        // Singleton pattern
         if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
@@ -41,7 +40,6 @@ public class GameManager : MonoBehaviour
         }
         Instance = this;
         
-        // Charger le meilleur score
         _bestScore = PlayerPrefs.GetInt("BestScore", 0);
     }
 
@@ -51,9 +49,6 @@ public class GameManager : MonoBehaviour
         OnBestScoreChanged?.Invoke(_bestScore);
     }
 
-    /// <summary>
-    /// Ajoute des points au score
-    /// </summary>
     public void AddScore(int points)
     {
         if (_isGameOver) return;
@@ -61,7 +56,6 @@ public class GameManager : MonoBehaviour
         _currentScore += points;
         OnScoreChanged?.Invoke(_currentScore);
 
-        // Mettre à jour le meilleur score
         if (_currentScore > _bestScore)
         {
             _bestScore = _currentScore;
@@ -70,9 +64,6 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Obtient les données du fruit suivant dans l'évolution
-    /// </summary>
     public FruitData GetNextFruitData(FruitData currentFruit)
     {
         if (currentFruit == null || currentFruit.nextFruit == null)
@@ -81,9 +72,6 @@ public class GameManager : MonoBehaviour
         return currentFruit.nextFruit;
     }
 
-    /// <summary>
-    /// Instancie un nouveau fruit fusionné à la position donnée
-    /// </summary>
     public Fruit SpawnMergedFruit(FruitData fruitData, Vector3 position)
     {
         if (fruitData == null || fruitData.prefab == null)
@@ -105,9 +93,6 @@ public class GameManager : MonoBehaviour
         return newFruit;
     }
 
-    /// <summary>
-    /// Déclenche le Game Over
-    /// </summary>
     public void TriggerGameOver()
     {
         if (_isGameOver) return;
@@ -116,28 +101,22 @@ public class GameManager : MonoBehaviour
         OnGameOver?.Invoke();
         Debug.Log("Game Over! Score final: " + _currentScore);
         
-        // Sauvegarder les données pour la scène Game Over
         if (GameData.Instance != null)
         {
             GameData.Instance.SaveGameOver(_currentScore, SceneManager.GetActiveScene().name);
         }
         
-        // Charger la scène Game Over
         if (!string.IsNullOrEmpty(_gameOverSceneName))
         {
             SceneManager.LoadScene(_gameOverSceneName);
         }
     }
 
-    /// <summary>
-    /// Redémarre le jeu
-    /// </summary>
     public void RestartGame()
     {
         _currentScore = 0;
         _isGameOver = false;
 
-        // Détruire tous les fruits existants
         if (_fruitsContainer != null)
         {
             foreach (Transform child in _fruitsContainer)
@@ -147,8 +126,8 @@ public class GameManager : MonoBehaviour
         }
         else
         {
-            // Trouver tous les fruits et les détruire
             Fruit[] allFruits = FindObjectsByType<Fruit>(FindObjectsSortMode.None);
+
             foreach (Fruit fruit in allFruits)
             {
                 Destroy(fruit.gameObject);
@@ -158,9 +137,6 @@ public class GameManager : MonoBehaviour
         OnScoreChanged?.Invoke(_currentScore);
     }
 
-    /// <summary>
-    /// Obtient un FruitData aléatoire parmi les petits fruits (pour le spawn)
-    /// </summary>
     public FruitData GetRandomSmallFruit(int maxIndex = 5)
     {
         if (_fruitDataList == null || _fruitDataList.Length == 0)
