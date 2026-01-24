@@ -2,34 +2,26 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 
-public class GameManager : MonoBehaviour
+public class SinglePlayerGameManager : BaseGameManager
 {
-    public static GameManager Instance { get; private set; }
-
-    [Header("Fruit Data")]
-    [Tooltip("Liste ordonnée des fruits du plus petit au plus grand")]
-    [SerializeField] private FruitData[] _fruitDataList;
+    public static SinglePlayerGameManager Instance { get; private set; }
 
     [Header("Game State")]
     [SerializeField] private int _currentScore = 0;
     [SerializeField] private int _bestScore = 0;
     [SerializeField] private bool _isGameOver = false;
 
-    [Header("Settings")]
-    [SerializeField] private float _gameOverDelay = 2f;
+    [Header("Single Player Settings")]
     [SerializeField] private Transform _fruitsContainer;
-    [SerializeField] private string _gameOverSceneName = "gameover-scene";
 
-    [Header("Events")]
+    [Header("Single Player Events")]
     public UnityEvent<int> OnScoreChanged;
     public UnityEvent<int> OnBestScoreChanged;
     public UnityEvent OnGameOver;
-    public UnityEvent<Fruit> OnFruitMerged;
 
     public int CurrentScore => _currentScore;
     public int BestScore => _bestScore;
     public bool IsGameOver => _isGameOver;
-    public FruitData[] FruitDataList => _fruitDataList;
 
     private void Awake()
     {
@@ -49,7 +41,7 @@ public class GameManager : MonoBehaviour
         OnBestScoreChanged?.Invoke(_bestScore);
     }
 
-    public void AddScore(int points)
+    public override void AddScore(int playerNumber, int points)
     {
         if (_isGameOver) return;
 
@@ -64,15 +56,7 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    public FruitData GetNextFruitData(FruitData currentFruit)
-    {
-        if (currentFruit == null || currentFruit.nextFruit == null)
-            return null;
-
-        return currentFruit.nextFruit;
-    }
-
-    public Fruit SpawnMergedFruit(FruitData fruitData, Vector3 position)
+    public override Fruit SpawnMergedFruit(int playerNumber, FruitData fruitData, Vector3 position)
     {
         if (fruitData == null || fruitData.prefab == null)
         {
@@ -80,20 +64,10 @@ public class GameManager : MonoBehaviour
             return null;
         }
 
-        Transform parent = _fruitsContainer != null ? _fruitsContainer : null;
-        GameObject newFruitObj = Instantiate(fruitData.prefab, position, Quaternion.identity, parent);
-        Fruit newFruit = newFruitObj.GetComponent<Fruit>();
-
-        if (newFruit != null)
-        {
-            newFruit.Initialize(fruitData);
-            OnFruitMerged?.Invoke(newFruit);
-        }
-
-        return newFruit;
+        return SpawnMergedFruit(fruitData, position, _fruitsContainer != null ? _fruitsContainer : null, playerNumber);
     }
 
-    public void TriggerGameOver()
+    public override void TriggerGameOver(int playerNumber)
     {
         if (_isGameOver) return;
 
@@ -112,7 +86,7 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    public void RestartGame()
+    public override void RestartGame()
     {
         _currentScore = 0;
         _isGameOver = false;
@@ -135,14 +109,5 @@ public class GameManager : MonoBehaviour
         }
 
         OnScoreChanged?.Invoke(_currentScore);
-    }
-
-    public FruitData GetRandomSmallFruit(int maxIndex = 5)
-    {
-        if (_fruitDataList == null || _fruitDataList.Length == 0)
-            return null;
-
-        int clampedMax = Mathf.Min(maxIndex, _fruitDataList.Length);
-        return _fruitDataList[Random.Range(0, clampedMax)];
     }
 }

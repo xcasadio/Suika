@@ -13,13 +13,13 @@ public class ScoreUI : MonoBehaviour
 
     private void Start()
     {
-        if (GameManager.Instance != null)
+        if (SinglePlayerGameManager.Instance != null)
         {
-            GameManager.Instance.OnScoreChanged.AddListener(UpdateScore);
-            GameManager.Instance.OnBestScoreChanged.AddListener(UpdateBestScore);
+            SinglePlayerGameManager.Instance.OnScoreChanged.AddListener(UpdateScore);
+            SinglePlayerGameManager.Instance.OnBestScoreChanged.AddListener(UpdateBestScore);
             
-            UpdateScore(GameManager.Instance.CurrentScore);
-            UpdateBestScore(GameManager.Instance.BestScore);
+            UpdateScore(SinglePlayerGameManager.Instance.CurrentScore);
+            UpdateBestScore(SinglePlayerGameManager.Instance.BestScore);
         }
         else
         {
@@ -29,10 +29,10 @@ public class ScoreUI : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (GameManager.Instance != null)
+        if (SinglePlayerGameManager.Instance != null)
         {
-            GameManager.Instance.OnScoreChanged.RemoveListener(UpdateScore);
-            GameManager.Instance.OnBestScoreChanged.RemoveListener(UpdateBestScore);
+            SinglePlayerGameManager.Instance.OnScoreChanged.RemoveListener(UpdateScore);
+            SinglePlayerGameManager.Instance.OnBestScoreChanged.RemoveListener(UpdateBestScore);
         }
     }
 

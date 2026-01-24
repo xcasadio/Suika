@@ -5,6 +5,7 @@ public class Fruit : MonoBehaviour
 {
     [Header("Fruit Data")]
     [SerializeField] private FruitData _fruitData;
+    [SerializeField] private int _playerNumber = 1; // Numéro du joueur (1 ou 2)
     
     [Header("State")]
     [SerializeField] private bool _hasBeenDropped = false;
@@ -48,9 +49,10 @@ public class Fruit : MonoBehaviour
         }
     }
 
-    public void Initialize(FruitData data)
+    public void Initialize(FruitData data, int playerNumber = 1)
     {
         _fruitData = data;
+        _playerNumber = playerNumber;
         ApplyFruitData();
     }
 
@@ -117,6 +119,7 @@ public class Fruit : MonoBehaviour
         if (_rigidbody != null)
         {
             _rigidbody.bodyType = RigidbodyType2D.Dynamic;
+            Debug.Log($"[Fruit] Dropped! Player: {_playerNumber}, Position: {transform.position}, Velocity: {_rigidbody.linearVelocity}, GravityScale: {_rigidbody.gravityScale}");
         }
     }
 
@@ -203,14 +206,15 @@ public class Fruit : MonoBehaviour
 
         // Ajouter le score et créer le nouveau fruit
         FruitData nextFruit = _fruitData.nextFruit;
+        BaseGameManager gameManager = GetGameManager();
         
-        if (GameManager.Instance != null)
+        if (gameManager != null)
         {
-            GameManager.Instance.AddScore(_fruitData.score);
+            gameManager.AddScore(_playerNumber, _fruitData.score);
             
             if (nextFruit != null && nextFruit.prefab != null)
             {
-                Fruit newFruit = GameManager.Instance.SpawnMergedFruit(nextFruit, mergePosition);
+                Fruit newFruit = gameManager.SpawnMergedFruit(_playerNumber, nextFruit, mergePosition);
                 if (newFruit != null)
                 {
                     newFruit.ActivateAfterMerge();
@@ -219,20 +223,7 @@ public class Fruit : MonoBehaviour
         }
         else
         {
-            //A supprimer ne devrait jamais arriver
-
-            // Fallback: créer le fruit directement sans GameManager
-            if (nextFruit != null && nextFruit.prefab != null)
-            {
-                GameObject newFruitObj = Instantiate(nextFruit.prefab, mergePosition, Quaternion.identity);
-                Fruit newFruit = newFruitObj.GetComponent<Fruit>();
-                if (newFruit != null)
-                {
-                    newFruit.Initialize(nextFruit);
-                    newFruit.ActivateAfterMerge();
-                    Debug.Log($"[Fruit] Fruit créé en fallback: {nextFruit.name}");
-                }
-            }
+            Debug.LogWarning("[Fruit] Aucun GameManager trouvé pour la fusion!");
         }
 
         Destroy(otherFruit.gameObject);
@@ -251,9 +242,24 @@ public class Fruit : MonoBehaviour
             
             if (_timeInGameOverZone >= _gameOverDelay)
             {
-                GameManager.Instance?.TriggerGameOver();
+                BaseGameManager gameManager = GetGameManager();
+                gameManager?.TriggerGameOver(_playerNumber);
             }
         }
+    }
+    
+    /// <summary>
+    /// Retourne le BaseGameManager actif (SinglePlayer ou MultiPlayer)
+    /// </summary>
+    private BaseGameManager GetGameManager()
+    {
+        if (MultiPlayerGameManager.Instance != null)
+            return MultiPlayerGameManager.Instance;
+        
+        if (SinglePlayerGameManager.Instance != null)
+            return SinglePlayerGameManager.Instance;
+        
+        return null;
     }
     
     private void OnTriggerExit2D(Collider2D collision)

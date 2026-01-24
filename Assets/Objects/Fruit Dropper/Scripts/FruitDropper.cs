@@ -22,6 +22,7 @@ public class FruitDropper : MonoBehaviour
 
     [Header("References")]
     [SerializeField] private Transform _fruitsContainer;
+    [SerializeField] private int _playerNumber = 1; // 1 ou 2 pour le mode multijoueur
 
     private PlayerInput _playerInput;
     private InputAction _moveAction;
@@ -35,6 +36,22 @@ public class FruitDropper : MonoBehaviour
     private void Awake()
     {
         _playerInput = GetComponent<PlayerInput>();
+        
+        // Auto-détecter le numéro du joueur depuis le nom du container parent
+        if (_fruitsContainer != null && _fruitsContainer.name.ToLower().Contains("p2"))
+        {
+            _playerNumber = 2;
+            Debug.Log("[FruitDropper] Auto-détection: Joueur 2");
+        }
+        else if (_fruitsContainer != null && _fruitsContainer.name.ToLower().Contains("p1"))
+        {
+            _playerNumber = 1;
+            Debug.Log("[FruitDropper] Auto-détection: Joueur 1");
+        }
+        else
+        {
+            Debug.LogWarning($"[FruitDropper] Impossible de détecter le numéro du joueur. Container: {(_fruitsContainer != null ? _fruitsContainer.name : "null")}. Par défaut: Joueur {_playerNumber}");
+        }
     }
 
     private void Start()
@@ -167,30 +184,46 @@ public class FruitDropper : MonoBehaviour
 
         if (_currentFruit != null)
         {
-            _currentFruit.Initialize(_nextFruitData);
+            _currentFruit.Initialize(_nextFruitData, _playerNumber);
             _currentFruit.Freeze(); // Empêche le fruit de tomber et change le layer
         }
     }
 
     private FruitData GetRandomFruitData()
     {
-        FruitData[] fruits = null;
+        BaseGameManager gameManager = GetGameManager();
         
-        if (GameManager.Instance != null && GameManager.Instance.FruitDataList != null && GameManager.Instance.FruitDataList.Length > 0)
+        if (gameManager == null || gameManager.FruitDataList == null || gameManager.FruitDataList.Length == 0)
         {
-            fruits = GameManager.Instance.FruitDataList;
-        }
-        
-        if (fruits == null || fruits.Length == 0)
-        {
-            Debug.LogError("[FruitDropper] No GameManager");
+            Debug.LogError("[FruitDropper] Aucun GameManager trouvé ou FruitDataList vide!");
             return null;
         }
         
-        int maxIndex = Mathf.Min(_maxRandomFruitIndex, fruits.Length);
-        if (maxIndex <= 0) maxIndex = 1;
+        return gameManager.GetRandomSmallFruit(_maxRandomFruitIndex);
+    }
+
+    /// <summary>
+    /// Retourne le BaseGameManager actif (SinglePlayer ou MultiPlayer)
+    /// </summary>
+    private BaseGameManager GetGameManager()
+    {
+        // Essayer MultiPlayerGameManager d'abord (mode 2 joueurs)
+        if (MultiPlayerGameManager.Instance != null)
+            return MultiPlayerGameManager.Instance;
         
-        return fruits[Random.Range(0, maxIndex)];
+        // Sinon, utiliser SinglePlayerGameManager (mode solo)
+        if (SinglePlayerGameManager.Instance != null)
+            return SinglePlayerGameManager.Instance;
+        
+        return null;
+    }
+    
+    /// <summary>
+    /// Retourne le numéro du joueur (1 ou 2) - utilisé pour le mode multijoueur
+    /// </summary>
+    public int GetPlayerNumber()
+    {
+        return _playerNumber;
     }
 
     private void UpdateNextFruitPreview()
