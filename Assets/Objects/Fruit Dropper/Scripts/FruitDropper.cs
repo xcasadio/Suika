@@ -159,6 +159,7 @@ public class FruitDropper : MonoBehaviour
         _currentFruit.transform.SetParent(_fruitsContainer, true);
         _currentFruit.transform.position = fruitWorldPos;
         _currentFruit.Drop();
+        AudioManager.Instance?.PlaySFX(ProceduralAudio.CreateDropSound(), 0.5f);
 
         // Reset
         _currentFruit = null;

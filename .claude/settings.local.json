@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "additionalDirectories": [
+      "d:\\_Dev\\WorkSpace\\Suika\\Assets\\Scripts"
+    ],
+    "allow": [
+      "Bash(claude mcp remove:*)"
+    ]
+  }
+}

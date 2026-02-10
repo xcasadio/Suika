@@ -32,4 +32,22 @@ public static class AnimationHelper
         new Keyframe(0.3f, 1.3f),
         new Keyframe(1f, 1f)
     );
+
+    // Fade out : 1.0 -> 0.0
+    public static readonly AnimationCurve FadeOut = new AnimationCurve(
+        new Keyframe(0f, 1f),
+        new Keyframe(1f, 0f)
+    );
+
+    // Float up avec deceleration (popup flottant)
+    public static readonly AnimationCurve FloatUp = new AnimationCurve(
+        new Keyframe(0f, 0f, 2f, 2f),
+        new Keyframe(1f, 1f, 0f, 0f)
+    );
+
+    // Deceleration douce pour slide-in UI
+    public static readonly AnimationCurve EaseOutCubic = new AnimationCurve(
+        new Keyframe(0f, 0f, 3f, 3f),
+        new Keyframe(1f, 1f, 0f, 0f)
+    );
 }

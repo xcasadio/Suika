@@ -15,6 +15,7 @@ public class NewHighscoreEffect : MonoBehaviour
     [SerializeField] private float _exitDuration = 0.5f;
 
     private CanvasGroup _canvasGroup;
+    private bool _bound = false;
 
     private void Awake()
     {
@@ -23,18 +24,18 @@ public class NewHighscoreEffect : MonoBehaviour
 
     private void Start()
     {
-        // Cacher au demarrage
         gameObject.SetActive(false);
 
         if (SinglePlayerGameManager.Instance != null)
         {
             SinglePlayerGameManager.Instance.OnNewHighscore.AddListener(ShowEffect);
+            _bound = true;
         }
     }
 
     private void OnDestroy()
     {
-        if (SinglePlayerGameManager.Instance != null)
+        if (_bound && SinglePlayerGameManager.Instance != null)
         {
             SinglePlayerGameManager.Instance.OnNewHighscore.RemoveListener(ShowEffect);
         }

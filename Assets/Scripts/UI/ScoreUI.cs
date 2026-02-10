@@ -12,6 +12,9 @@ public class ScoreUI : MonoBehaviour
     [SerializeField] private string _scoreFormat = "{0}";
     [SerializeField] private string _bestScoreFormat = "{0}";
 
+    [Header("Player Settings")]
+    [SerializeField] private int _playerNumber = 1;
+
     [Header("Animation Settings")]
     [SerializeField] private float _countDuration = 0.4f;
     [SerializeField] private float _pulseDuration = 0.3f;
@@ -22,37 +25,77 @@ public class ScoreUI : MonoBehaviour
     private Coroutine _bestScoreFlashCoroutine;
     private Color _bestScoreOriginalColor = Color.white;
 
+    private bool _boundToSinglePlayer = false;
+    private bool _boundToMultiPlayer = false;
+
     private void Start()
     {
         if (SinglePlayerGameManager.Instance != null)
         {
-            SinglePlayerGameManager.Instance.OnScoreChanged.AddListener(UpdateScore);
-            SinglePlayerGameManager.Instance.OnBestScoreChanged.AddListener(UpdateBestScore);
-            SinglePlayerGameManager.Instance.OnNewHighscore.AddListener(OnNewHighscore);
-
-            // Initialiser sans animation
-            _displayedScore = SinglePlayerGameManager.Instance.CurrentScore;
-            if (_scoreText != null)
-                _scoreText.text = string.Format(_scoreFormat, _displayedScore);
-            if (_bestScoreText != null)
-            {
-                _bestScoreText.text = string.Format(_bestScoreFormat, SinglePlayerGameManager.Instance.BestScore);
-                _bestScoreOriginalColor = _bestScoreText.color;
-            }
+            BindToSinglePlayer();
+        }
+        else if (MultiPlayerGameManager.Instance != null)
+        {
+            BindToMultiPlayer();
         }
         else
         {
-            Debug.LogWarning("[ScoreUI] GameManager non trouvé!");
+            Debug.LogWarning("[ScoreUI] Aucun GameManager trouvé!");
         }
+    }
+
+    private void BindToSinglePlayer()
+    {
+        _boundToSinglePlayer = true;
+        SinglePlayerGameManager.Instance.OnScoreChanged.AddListener(UpdateScore);
+        SinglePlayerGameManager.Instance.OnBestScoreChanged.AddListener(UpdateBestScore);
+        SinglePlayerGameManager.Instance.OnNewHighscore.AddListener(OnNewHighscore);
+
+        _displayedScore = SinglePlayerGameManager.Instance.CurrentScore;
+        if (_scoreText != null)
+            _scoreText.text = string.Format(_scoreFormat, _displayedScore);
+        if (_bestScoreText != null)
+        {
+            _bestScoreText.text = string.Format(_bestScoreFormat, SinglePlayerGameManager.Instance.BestScore);
+            _bestScoreOriginalColor = _bestScoreText.color;
+        }
+    }
+
+    private void BindToMultiPlayer()
+    {
+        _boundToMultiPlayer = true;
+        var mgr = MultiPlayerGameManager.Instance;
+
+        if (_playerNumber == 1)
+            mgr.OnPlayer1ScoreChanged.AddListener(UpdateScore);
+        else
+            mgr.OnPlayer2ScoreChanged.AddListener(UpdateScore);
+
+        // Pas de best score en multijoueur
+        if (_bestScoreText != null)
+            _bestScoreText.gameObject.SetActive(false);
+
+        _displayedScore = 0;
+        if (_scoreText != null)
+            _scoreText.text = string.Format(_scoreFormat, 0);
     }
 
     private void OnDestroy()
     {
-        if (SinglePlayerGameManager.Instance != null)
+        if (_boundToSinglePlayer && SinglePlayerGameManager.Instance != null)
         {
             SinglePlayerGameManager.Instance.OnScoreChanged.RemoveListener(UpdateScore);
             SinglePlayerGameManager.Instance.OnBestScoreChanged.RemoveListener(UpdateBestScore);
             SinglePlayerGameManager.Instance.OnNewHighscore.RemoveListener(OnNewHighscore);
+        }
+
+        if (_boundToMultiPlayer && MultiPlayerGameManager.Instance != null)
+        {
+            var mgr = MultiPlayerGameManager.Instance;
+            if (_playerNumber == 1)
+                mgr.OnPlayer1ScoreChanged.RemoveListener(UpdateScore);
+            else
+                mgr.OnPlayer2ScoreChanged.RemoveListener(UpdateScore);
         }
     }
 
@@ -60,7 +103,6 @@ public class ScoreUI : MonoBehaviour
     {
         if (_scoreText == null) return;
 
-        // Annuler l'animation en cours si elle existe
         if (_scoreCountCoroutine != null)
             StopCoroutine(_scoreCountCoroutine);
         if (_scorePulseCoroutine != null)
@@ -76,7 +118,6 @@ public class ScoreUI : MonoBehaviour
 
         _bestScoreText.text = string.Format(_bestScoreFormat, bestScore);
 
-        // Flash or sur le best score
         if (_bestScoreFlashCoroutine != null)
             StopCoroutine(_bestScoreFlashCoroutine);
         _bestScoreFlashCoroutine = StartCoroutine(FlashBestScore());
@@ -91,7 +132,6 @@ public class ScoreUI : MonoBehaviour
         {
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / _countDuration);
-            // Deceleration : rapide au debut, lent a la fin
             float easedT = 1f - (1f - t) * (1f - t);
             int currentValue = Mathf.RoundToInt(Mathf.Lerp(startValue, targetScore, easedT));
             _scoreText.text = string.Format(_scoreFormat, currentValue);
@@ -143,8 +183,6 @@ public class ScoreUI : MonoBehaviour
     private void OnNewHighscore()
     {
         if (_bestScoreText == null) return;
-
-        // Pulse glow dore qui boucle 3 fois
         StartCoroutine(GoldGlowPulse());
     }
 
@@ -154,7 +192,6 @@ public class ScoreUI : MonoBehaviour
 
         for (int i = 0; i < 3; i++)
         {
-            // Vers or
             float elapsed = 0f;
             float halfDuration = 0.25f;
             while (elapsed < halfDuration)
@@ -165,7 +202,6 @@ public class ScoreUI : MonoBehaviour
                 yield return null;
             }
 
-            // Retour
             elapsed = 0f;
             while (elapsed < halfDuration)
             {

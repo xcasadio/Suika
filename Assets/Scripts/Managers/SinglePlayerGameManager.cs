@@ -61,6 +61,7 @@ public class SinglePlayerGameManager : BaseGameManager
             {
                 _hasBeatenBestScore = true;
                 OnNewHighscore?.Invoke();
+                AudioManager.Instance?.PlaySFX(ProceduralAudio.CreateHighscoreSound());
             }
         }
     }
@@ -82,16 +83,25 @@ public class SinglePlayerGameManager : BaseGameManager
 
         _isGameOver = true;
         OnGameOver?.Invoke();
+        AudioManager.Instance?.PlaySFX(ProceduralAudio.CreateGameOverSound());
         Debug.Log("Game Over! Score final: " + _currentScore);
-        
+
         if (GameData.Instance != null)
         {
             GameData.Instance.SaveGameOver(_currentScore, SceneManager.GetActiveScene().name);
         }
-        
+
+        Invoke(nameof(LoadGameOverScene), _gameOverDelay);
+    }
+
+    private void LoadGameOverScene()
+    {
         if (!string.IsNullOrEmpty(_gameOverSceneName))
         {
-            SceneManager.LoadScene(_gameOverSceneName);
+            if (SceneTransition.Instance != null)
+                SceneTransition.Instance.LoadScene(_gameOverSceneName);
+            else
+                SceneManager.LoadScene(_gameOverSceneName);
         }
     }
 

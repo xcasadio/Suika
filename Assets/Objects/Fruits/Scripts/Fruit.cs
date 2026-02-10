@@ -23,6 +23,7 @@ public class Fruit : MonoBehaviour
     private float _timeInGameOverZone = 0f;
     private float _timeSinceDropped = 0f;
     private Coroutine _spawnAnimCoroutine;
+    private bool _hasLanded = false;
 
     public FruitData FruitData => _fruitData;
     public bool HasBeenDropped => _hasBeenDropped;
@@ -247,13 +248,25 @@ public class Fruit : MonoBehaviour
         if (_isMerging) return;
         if (!_hasBeenDropped) return;
 
+        // Squash d'atterrissage (premier impact significatif)
+        if (!_hasLanded)
+        {
+            float impactVelocity = collision.relativeVelocity.magnitude;
+            if (impactVelocity > 1.5f)
+            {
+                _hasLanded = true;
+                StartCoroutine(PlayLandingSquash(Mathf.Clamp01(impactVelocity * 0.08f)));
+            }
+        }
+
+        // Merge detection
         Fruit otherFruit = collision.gameObject.GetComponent<Fruit>();
         if (otherFruit == null) return;
 
         if (otherFruit._isMerging) return;
 
         if (_fruitData == null || otherFruit._fruitData == null) return;
-        
+
         if (_fruitData.name != otherFruit._fruitData.name) return;
 
         if (_fruitData.nextFruit == null) return;
@@ -261,6 +274,44 @@ public class Fruit : MonoBehaviour
         if (gameObject.GetInstanceID() > collision.gameObject.GetInstanceID()) return;
 
         StartCoroutine(MergeFruits(otherFruit));
+    }
+
+    private IEnumerator PlayLandingSquash(float intensity)
+    {
+        if (_fruitData == null) yield break;
+
+        float size = _fruitData.size;
+        float squashX = 1f + 0.2f * intensity;
+        float squashY = 1f - 0.2f * intensity;
+
+        // Squash
+        float squashDuration = 0.06f;
+        float elapsed = 0f;
+        while (elapsed < squashDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / squashDuration);
+            float sx = Mathf.Lerp(1f, squashX, t) * size;
+            float sy = Mathf.Lerp(1f, squashY, t) * size;
+            transform.localScale = new Vector3(sx, sy, size);
+            yield return null;
+        }
+
+        // Retour elastique
+        float returnDuration = 0.12f;
+        elapsed = 0f;
+        while (elapsed < returnDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / returnDuration);
+            float bounce = AnimationHelper.BounceOut.Evaluate(t);
+            float sx = Mathf.Lerp(squashX, 1f, bounce) * size;
+            float sy = Mathf.Lerp(squashY, 1f, bounce) * size;
+            transform.localScale = new Vector3(sx, sy, size);
+            yield return null;
+        }
+
+        transform.localScale = Vector3.one * size;
     }
 
     private IEnumerator MergeFruits(Fruit otherFruit)
@@ -299,8 +350,10 @@ public class Fruit : MonoBehaviour
             yield return null;
         }
 
-        // Particules de merge
+        // VFX et audio de merge
         MergeVFX.PlayMergeBurst(mergePosition, _fruitData.color, _fruitData.size);
+        ScreenShake.Shake(_fruitData.size * 0.02f, 0.15f);
+        AudioManager.Instance?.PlaySFX(ProceduralAudio.CreateMergeSound(_fruitData.size));
 
         // Ajouter le score et créer le nouveau fruit
         FruitData nextFruit = _fruitData.nextFruit;
@@ -309,7 +362,8 @@ public class Fruit : MonoBehaviour
         if (gameManager != null)
         {
             gameManager.AddScore(_playerNumber, _fruitData.score);
-            
+            FloatingScorePopup.Show(mergePosition, _fruitData.score, _fruitData.color);
+
             if (nextFruit != null && nextFruit.prefab != null)
             {
                 Fruit newFruit = gameManager.SpawnMergedFruit(_playerNumber, nextFruit, mergePosition);

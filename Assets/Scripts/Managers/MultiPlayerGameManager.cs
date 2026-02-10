@@ -172,6 +172,7 @@ public class MultiPlayerGameManager : BaseGameManager
     {
         if (_gameEnded) return;
         _gameEnded = true;
+        AudioManager.Instance?.PlaySFX(ProceduralAudio.CreateGameOverSound());
 
         // Sauvegarder les données
         if (GameData.Instance != null)
@@ -195,7 +196,10 @@ public class MultiPlayerGameManager : BaseGameManager
     {
         if (!string.IsNullOrEmpty(_gameOverSceneName))
         {
-            SceneManager.LoadScene(_gameOverSceneName);
+            if (SceneTransition.Instance != null)
+                SceneTransition.Instance.LoadScene(_gameOverSceneName);
+            else
+                SceneManager.LoadScene(_gameOverSceneName);
         }
     }
 
