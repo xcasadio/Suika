@@ -14,9 +14,15 @@ public class Fruit : MonoBehaviour
     [Header("Game Over Settings")]
     [SerializeField] private float _gameOverDelay = 2f; // Temps dans la zone avant game over
     [SerializeField] private float _immunityAfterDrop = 1f; // Immunité après avoir été lâché
-    
+
+    [Header("Animation Settings")]
+    [SerializeField] private float _mergeShrinkDuration = 0.15f;
+    [SerializeField] private float _spawnBounceDuration = 0.25f;
+    [SerializeField] private float _appearDuration = 0.2f;
+
     private float _timeInGameOverZone = 0f;
     private float _timeSinceDropped = 0f;
+    private Coroutine _spawnAnimCoroutine;
 
     public FruitData FruitData => _fruitData;
     public bool HasBeenDropped => _hasBeenDropped;
@@ -78,21 +84,70 @@ public class Fruit : MonoBehaviour
         _hasBeenDropped = true;
         _isMerging = false;
         _timeSinceDropped = 0f; // Reset pour l'immunité game over
-        
+
+        // Commencer invisible pour le bounce
+        transform.localScale = Vector3.zero;
+
         gameObject.layer = LayerMask.NameToLayer(DEFAULT_LAYER);
-        
+
         // Activer la physique AVANT le collider pour éviter les chevauchements
         if (_rigidbody != null)
         {
             _rigidbody.bodyType = RigidbodyType2D.Dynamic;
             _rigidbody.WakeUp();
-            
+
             // Force vers le haut pour pousser le fruit hors des autres
             _rigidbody.AddForce(Vector2.up * 2f, ForceMode2D.Impulse);
         }
-        
+
         // Activer le collider après un court délai pour laisser la physique se stabiliser
         StartCoroutine(EnableColliderDelayed(0.05f));
+
+        // Animation de pop bounce
+        StartCoroutine(PlaySpawnBounce(_fruitData.size, _spawnBounceDuration, AnimationHelper.BounceOut));
+    }
+
+    /// <summary>
+    /// Animation d'apparition au dropper (scale de 0 a taille cible avec easing)
+    /// </summary>
+    public void PlayAppearAnimation()
+    {
+        if (_fruitData == null) return;
+        _spawnAnimCoroutine = StartCoroutine(PlaySpawnBounce(_fruitData.size, _appearDuration, AnimationHelper.EaseOutBack));
+    }
+
+    /// <summary>
+    /// Annule l'animation de spawn et force le scale final
+    /// </summary>
+    public void CancelSpawnAnimation()
+    {
+        if (_spawnAnimCoroutine != null)
+        {
+            StopCoroutine(_spawnAnimCoroutine);
+            _spawnAnimCoroutine = null;
+        }
+        if (_fruitData != null)
+        {
+            transform.localScale = Vector3.one * _fruitData.size;
+        }
+    }
+
+    private IEnumerator PlaySpawnBounce(float targetSize, float duration, AnimationCurve curve)
+    {
+        transform.localScale = Vector3.zero;
+        float elapsed = 0f;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            float scale = curve.Evaluate(t) * targetSize;
+            transform.localScale = Vector3.one * scale;
+            yield return null;
+        }
+
+        transform.localScale = Vector3.one * targetSize;
+        _spawnAnimCoroutine = null;
     }
     
     private IEnumerator EnableColliderDelayed(float delay)
@@ -108,19 +163,59 @@ public class Fruit : MonoBehaviour
     public void Drop()
     {
         _hasBeenDropped = true;
-        
+
+        // Annuler l'animation de spawn si elle est en cours
+        CancelSpawnAnimation();
+
         gameObject.layer = LayerMask.NameToLayer(DEFAULT_LAYER);
-        
+
         if (_collider != null)
         {
             _collider.enabled = true;
         }
-        
+
         if (_rigidbody != null)
         {
             _rigidbody.bodyType = RigidbodyType2D.Dynamic;
-            Debug.Log($"[Fruit] Dropped! Player: {_playerNumber}, Position: {transform.position}, Velocity: {_rigidbody.linearVelocity}, GravityScale: {_rigidbody.gravityScale}");
         }
+
+        // Squash-stretch au moment du drop
+        StartCoroutine(PlayDropSquash());
+    }
+
+    private IEnumerator PlayDropSquash()
+    {
+        if (_fruitData == null) yield break;
+
+        float size = _fruitData.size;
+
+        // Squash : etire horizontalement, compresse verticalement
+        float squashDuration = 0.05f;
+        float elapsed = 0f;
+        while (elapsed < squashDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / squashDuration);
+            float sx = Mathf.Lerp(1f, 1.15f, t) * size;
+            float sy = Mathf.Lerp(1f, 0.85f, t) * size;
+            transform.localScale = new Vector3(sx, sy, size);
+            yield return null;
+        }
+
+        // Retour a la normale
+        float stretchDuration = 0.1f;
+        elapsed = 0f;
+        while (elapsed < stretchDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / stretchDuration);
+            float sx = Mathf.Lerp(1.15f, 1f, t) * size;
+            float sy = Mathf.Lerp(0.85f, 1f, t) * size;
+            transform.localScale = new Vector3(sx, sy, size);
+            yield return null;
+        }
+
+        transform.localScale = Vector3.one * size;
     }
 
     /// <summary>
@@ -182,27 +277,30 @@ public class Fruit : MonoBehaviour
         // Calculer le point de fusion (milieu entre les deux fruits)
         Vector3 mergePosition = (transform.position + otherFruit.transform.position) / 2f;
 
-        // Animation de fusion (optionnelle - les deux fruits se rapprochent)
-        float mergeDuration = 0.1f;
+        // Animation de fusion avec easing accelere
         float elapsed = 0f;
         Vector3 startPos1 = transform.position;
         Vector3 startPos2 = otherFruit.transform.position;
 
-        while (elapsed < mergeDuration)
+        while (elapsed < _mergeShrinkDuration)
         {
             elapsed += Time.deltaTime;
-            float t = elapsed / mergeDuration;
-            
-            transform.position = Vector3.Lerp(startPos1, mergePosition, t);
-            otherFruit.transform.position = Vector3.Lerp(startPos2, mergePosition, t);
-            
-            // Effet de rétrécissement
-            float scale = Mathf.Lerp(1f, 0.5f, t);
+            float t = Mathf.Clamp01(elapsed / _mergeShrinkDuration);
+            float easedT = AnimationHelper.EaseInQuad.Evaluate(t);
+
+            transform.position = Vector3.Lerp(startPos1, mergePosition, easedT);
+            otherFruit.transform.position = Vector3.Lerp(startPos2, mergePosition, easedT);
+
+            // Shrink accelere
+            float scale = Mathf.Lerp(1f, 0f, easedT);
             transform.localScale = Vector3.one * _fruitData.size * scale;
             otherFruit.transform.localScale = Vector3.one * _fruitData.size * scale;
-            
+
             yield return null;
         }
+
+        // Particules de merge
+        MergeVFX.PlayMergeBurst(mergePosition, _fruitData.color, _fruitData.size);
 
         // Ajouter le score et créer le nouveau fruit
         FruitData nextFruit = _fruitData.nextFruit;

@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -186,6 +187,7 @@ public class FruitDropper : MonoBehaviour
         {
             _currentFruit.Initialize(_nextFruitData, _playerNumber);
             _currentFruit.Freeze(); // Empêche le fruit de tomber et change le layer
+            _currentFruit.PlayAppearAnimation(); // Animation de scale bounce
         }
     }
 
@@ -244,7 +246,7 @@ public class FruitDropper : MonoBehaviour
             Collider2D col = _nextFruitPreview.GetComponent<Collider2D>();
             if (col != null) col.enabled = false;
 
-            // Optionnel: rendre le preview semi-transparent
+            // Rendre le preview semi-transparent
             SpriteRenderer sr = _nextFruitPreview.GetComponent<SpriteRenderer>();
             if (sr != null)
             {
@@ -252,6 +254,32 @@ public class FruitDropper : MonoBehaviour
                 c.a = 0.7f;
                 sr.color = c;
             }
+
+            // Animation d'apparition du preview
+            StartCoroutine(AnimatePreviewAppear(_nextFruitPreview, 0.15f));
+        }
+    }
+
+    private IEnumerator AnimatePreviewAppear(GameObject preview, float duration)
+    {
+        if (preview == null) yield break;
+
+        Vector3 targetScale = preview.transform.localScale;
+        preview.transform.localScale = Vector3.zero;
+        float elapsed = 0f;
+
+        while (elapsed < duration && preview != null)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            float scale = AnimationHelper.EaseOutBack.Evaluate(t);
+            preview.transform.localScale = targetScale * scale;
+            yield return null;
+        }
+
+        if (preview != null)
+        {
+            preview.transform.localScale = targetScale;
         }
     }
 

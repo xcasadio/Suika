@@ -18,6 +18,9 @@ public class SinglePlayerGameManager : BaseGameManager
     public UnityEvent<int> OnScoreChanged;
     public UnityEvent<int> OnBestScoreChanged;
     public UnityEvent OnGameOver;
+    public UnityEvent OnNewHighscore;
+
+    private bool _hasBeatenBestScore = false;
 
     public int CurrentScore => _currentScore;
     public int BestScore => _bestScore;
@@ -53,6 +56,12 @@ public class SinglePlayerGameManager : BaseGameManager
             _bestScore = _currentScore;
             PlayerPrefs.SetInt("BestScore", _bestScore);
             OnBestScoreChanged?.Invoke(_bestScore);
+
+            if (!_hasBeatenBestScore)
+            {
+                _hasBeatenBestScore = true;
+                OnNewHighscore?.Invoke();
+            }
         }
     }
 
@@ -90,6 +99,7 @@ public class SinglePlayerGameManager : BaseGameManager
     {
         _currentScore = 0;
         _isGameOver = false;
+        _hasBeatenBestScore = false;
 
         if (_fruitsContainer != null)
         {
